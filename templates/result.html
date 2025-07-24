@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Detection Result</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 30px; }
+        img { max-width: 90%; height: auto; margin: 20px 0; }
+        h1, h2 { color: #333; }
+        .box { margin: 20px auto; padding: 20px; border: 2px solid #ccc; border-radius: 10px; width: 80%; }
+    </style>
+</head>
+<body>
+    <h1>Detection Results</h1>
+
+    <div class="box">
+        <h2>Prompt: "{{ prompt }}"</h2>
+        {% if labels %}
+            <p>Detected: {{ labels|join(', ') }}</p>
+        {% else %}
+            <p>No matching objects detected for the given prompt.</p>
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <h2>Prompt Specific Detection</h2>
+        <img src="{{ prompt_img }}" alt="Prompt Specific Detection">
+    </div>
+
+    <div class="box">
+        <h2>All Objects Detection</h2>
+        <img src="{{ all_img }}" alt="All Objects Detection">
+    </div>
+
+    <div class="box">
+        <a href="/">Go Back</a>
+    </div>
+</body>
+</html>

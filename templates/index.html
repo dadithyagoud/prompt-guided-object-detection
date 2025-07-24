@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Object Recognition powered by AI: Easily recognize objects in images through prompts.">
+    <title>Prompt Guided Object Recognition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f1f1f1;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4c6ef5, #2a4dff);
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 1.4em;
+            margin-top: 10px;
+            font-weight: 300;
+        }
+
+        section {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .cta-button {
+            background-color: #28a745;
+            color: white;
+            padding: 16px 30px;
+            font-size: 1.2em;
+            border: none;
+            cursor: pointer;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+        .cta-button:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+
+        #start {
+            background-color: #fff;
+            padding: 40px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 50px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        #start input, #start button {
+            display: block;
+            margin: 10px auto;
+        }
+
+        #start input[type="file"], 
+        #start input[type="text"] {
+            padding: 10px;
+            font-size: 1em;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            width: 60%;
+        }
+
+        #start button[type="submit"] {
+            padding: 12px 30px;
+            background-color: #4c6ef5;
+            color: white;
+            font-size: 1.1em;
+            border: none;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: background-color 0.3s ease;
+        }
+
+        #start button[type="submit"]:hover {
+            background-color: #2a4dff;
+        }
+
+        #preview {
+    margin: 20px auto 0;
+    display: none;
+    max-width: 80%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 5px;
+    display: block;
+}
+
+
+        .loading {
+            display: none;
+            font-size: 1.2em;
+            margin-top: 15px;
+            color: #4c6ef5;
+        }
+
+        @media screen and (max-width: 768px) {
+            #start input[type="file"], 
+            #start input[type="text"] {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Prompt Guided Object Recognition</h1>
+        <p>Effortlessly identify objects in your images using simple AI-powered prompts.</p>
+    </header>
+
+    <section>
+        <h2>How It Works</h2>
+        <p>Simply upload an image, enter a prompt describing the object, and let our AI do the rest.</p>
+        <a href="#start" class="cta-button">Get Started</a>
+    </section>
+
+    <section id="start">
+        <h2>Start Recognizing Objects Now</h2>
+        <p>Upload an image and enter a description:</p>
+        <form action="/" method="POST" enctype="multipart/form-data">
+            <label for="image">Choose Image:</label>
+            <input type="file" id="image" name="image" accept="image/*" required>
+            <img id="preview" alt="Image Preview">
+            
+            <label for="prompt">Describe the object:</label>
+            <input type="text" id="prompt" name="prompt" placeholder="E.g., a red apple" required>
+            
+            <button type="submit">Submit</button>
+            <p class="loading">Processing...</p>
+        </form>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Prompt Guided Object Recognition. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById('image').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview').src = e.target.result;
+                    document.getElementById('preview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('uploadForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            document.querySelector('.loading').style.display = 'block';
+            setTimeout(() => {
+                alert("Image submitted!");
+                document.querySelector('.loading').style.display = 'none';
+            }, 2000);
+        });
+    </script>
+
+</body>
+</html>
