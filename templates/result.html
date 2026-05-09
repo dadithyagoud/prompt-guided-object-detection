@@ -2,38 +2,177 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Detection Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; margin: 30px; }
-        img { max-width: 90%; height: auto; margin: 20px 0; }
-        h1, h2 { color: #333; }
-        .box { margin: 20px auto; padding: 20px; border: 2px solid #ccc; border-radius: 10px; width: 80%; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 { font-size: 1.6rem; color: #1a1a2e; margin-bottom: 6px; }
+
+        .meta { color: #666; font-size: 0.9rem; margin-bottom: 24px; }
+        .meta strong { color: #333; }
+
+        .no-results {
+            background-color: #fff8e1;
+            border: 1px solid #ffe082;
+            color: #7d5a00;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        /* Detection summary counts */
+        .summary {
+            margin-bottom: 24px;
+        }
+        .summary h3 {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .count-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #e8f4fd;
+            color: #2471a3;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin: 3px;
+        }
+        .count-badge {
+            background-color: #2471a3;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 650px) {
+            .images { grid-template-columns: 1fr; }
+        }
+
+        .image-card h3 {
+            font-size: 0.88rem;
+            color: #555;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .image-card img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .back-btn, .download-btn {
+            display: inline-block;
+            padding: 11px 24px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .back-btn {
+            background-color: #4a90e2;
+            color: white;
+        }
+        .back-btn:hover { background-color: #357abd; }
+
+        .download-btn {
+            background-color: #f0f2f5;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .download-btn:hover { background-color: #e2e6ea; }
     </style>
 </head>
 <body>
-    <h1>Detection Results</h1>
+    <div class="container">
+        <h1>Detection Results</h1>
+        <p class="meta">
+            {% if prompt %}
+                Prompt: <strong>{{ prompt }}</strong> &nbsp;·&nbsp;
+            {% else %}
+                All objects &nbsp;·&nbsp;
+            {% endif %}
+            Confidence threshold: <strong>{{ "%.2f"|format(confidence) }}</strong>
+        </p>
 
-    <div class="box">
-        <h2>Prompt: "{{ prompt }}"</h2>
-        {% if labels %}
-            <p>Detected: {{ labels|join(', ') }}</p>
-        {% else %}
-            <p>No matching objects detected for the given prompt.</p>
+        {% if no_results %}
+        <div class="no-results">
+            No objects matching "<strong>{{ prompt }}</strong>" were found. Try a different prompt, lower the confidence threshold, or leave the prompt blank to detect everything.
+        </div>
         {% endif %}
-    </div>
 
-    <div class="box">
-        <h2>Prompt Specific Detection</h2>
-        <img src="{{ prompt_img }}" alt="Prompt Specific Detection">
-    </div>
+        {% if label_counts %}
+        <div class="summary">
+            <h3>Detected Objects</h3>
+            {% for label, count in label_counts.items() %}
+                <span class="count-tag">
+                    {{ label }}
+                    <span class="count-badge">{{ count }}</span>
+                </span>
+            {% endfor %}
+        </div>
+        {% endif %}
 
-    <div class="box">
-        <h2>All Objects Detection</h2>
-        <img src="{{ all_img }}" alt="All Objects Detection">
-    </div>
+        <div class="images">
+            <div class="image-card">
+                <h3>Prompt Filter</h3>
+                <img src="{{ prompt_img }}" alt="Prompt filtered detection">
+                <a class="download-btn" href="{{ prompt_img }}" download>&#8595; Download</a>
+            </div>
+            <div class="image-card">
+                <h3>All Detections</h3>
+                <img src="{{ all_img }}" alt="All detections">
+                <a class="download-btn" href="{{ all_img }}" download>&#8595; Download</a>
+            </div>
+        </div>
 
-    <div class="box">
-        <a href="/">Go Back</a>
+        <div class="actions">
+            <a href="/" class="back-btn">&#8592; Try Another Image</a>
+        </div>
     </div>
 </body>
 </html>

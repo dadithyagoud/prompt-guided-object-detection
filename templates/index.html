@@ -3,181 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Object Recognition powered by AI: Easily recognize objects in images through prompts.">
-    <title>Prompt Guided Object Recognition</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>Prompt-Guided Object Detection</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f1f1f1;
-            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
         }
 
-        header {
-            background: linear-gradient(135deg, #4c6ef5, #2a4dff);
-            color: white;
-            text-align: center;
-            padding: 80px 20px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        header h1 {
-            font-size: 3.5em;
-            margin: 0;
-            font-weight: 600;
-        }
-
-        header p {
-            font-size: 1.4em;
-            margin-top: 10px;
-            font-weight: 300;
-        }
-
-        section {
-            padding: 60px 20px;
-            text-align: center;
-        }
-
-        .cta-button {
-            background-color: #28a745;
-            color: white;
-            padding: 16px 30px;
-            font-size: 1.2em;
-            border: none;
-            cursor: pointer;
-            border-radius: 50px;
-            text-decoration: none;
-            transition: background-color 0.3s, transform 0.3s;
-        }
-
-        .cta-button:hover {
-            background-color: #218838;
-            transform: scale(1.05);
-        }
-
-        #start {
-            background-color: #fff;
+        .container {
+            background: white;
             padding: 40px;
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-            margin-top: 50px;
-            border-radius: 8px;
-            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 520px;
         }
 
-        #start input, #start button {
+        h1 { font-size: 1.6rem; color: #1a1a2e; margin-bottom: 6px; }
+        p.subtitle { color: #666; font-size: 0.9rem; margin-bottom: 28px; }
+
+        label {
             display: block;
-            margin: 10px auto;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
         }
 
-        #start input[type="file"], 
-        #start input[type="text"] {
-            padding: 10px;
-            font-size: 1em;
-            border: 2px solid #ccc;
-            border-radius: 5px;
-            width: 60%;
+        input[type="file"],
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border 0.2s;
         }
 
-        #start button[type="submit"] {
-            padding: 12px 30px;
-            background-color: #4c6ef5;
+        input:focus { border-color: #4a90e2; }
+
+        .hint { font-size: 0.78rem; color: #888; margin-top: -16px; margin-bottom: 20px; }
+
+        .divider {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.82rem;
+            margin: 4px 0 20px;
+            position: relative;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 44%;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        /* Confidence slider */
+        .slider-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .slider-row label { margin: 0; }
+        .slider-value {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #4a90e2;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 20px;
+            accent-color: #4a90e2;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4a90e2;
             color: white;
-            font-size: 1.1em;
             border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
             cursor: pointer;
-            border-radius: 30px;
-            transition: background-color 0.3s ease;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
+        button:hover { background-color: #357abd; }
 
-        #start button[type="submit"]:hover {
-            background-color: #2a4dff;
-        }
-
-        #preview {
-    margin: 20px auto 0;
-    display: none;
-    max-width: 80%;
-    height: auto;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    padding: 5px;
-    display: block;
-}
-
-
-        .loading {
+        /* Loading spinner */
+        .spinner {
             display: none;
-            font-size: 1.2em;
-            margin-top: 15px;
-            color: #4c6ef5;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
         }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        @media screen and (max-width: 768px) {
-            #start input[type="file"], 
-            #start input[type="text"] {
-                width: 80%;
-            }
+        .error {
+            background-color: #fff0f0;
+            border: 1px solid #f5c6cb;
+            color: #c0392b;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 20px;
         }
     </style>
 </head>
-
 <body>
+    <div class="container">
+        <h1>Object Detection</h1>
+        <p class="subtitle">Upload an image or paste a URL, then enter a prompt to detect specific objects.</p>
 
-    <header>
-        <h1>Prompt Guided Object Recognition</h1>
-        <p>Effortlessly identify objects in your images using simple AI-powered prompts.</p>
-    </header>
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
 
-    <section>
-        <h2>How It Works</h2>
-        <p>Simply upload an image, enter a prompt describing the object, and let our AI do the rest.</p>
-        <a href="#start" class="cta-button">Get Started</a>
-    </section>
+        <form method="POST" enctype="multipart/form-data" id="detectForm">
 
-    <section id="start">
-        <h2>Start Recognizing Objects Now</h2>
-        <p>Upload an image and enter a description:</p>
-        <form action="/" method="POST" enctype="multipart/form-data">
-            <label for="image">Choose Image:</label>
-            <input type="file" id="image" name="image" accept="image/*" required>
-            <img id="preview" alt="Image Preview">
-            
-            <label for="prompt">Describe the object:</label>
-            <input type="text" id="prompt" name="prompt" placeholder="E.g., a red apple" required>
-            
-            <button type="submit">Submit</button>
-            <p class="loading">Processing...</p>
+            <label for="image">Upload Image (JPG or PNG)</label>
+            <input type="file" name="image" id="image" accept=".jpg,.jpeg,.png">
+
+            <div class="divider">or</div>
+
+            <label for="image_url">Paste Image URL</label>
+            <input type="text" name="image_url" id="image_url" placeholder="https://example.com/image.jpg">
+
+            <label for="prompt">Object Prompt</label>
+            <input type="text" name="prompt" id="prompt" placeholder="e.g. car, person, dog">
+            <p class="hint">Leave blank to detect all. Separate multiple with commas: "car, person"</p>
+
+            <div class="slider-row">
+                <label for="confidence">Confidence Threshold</label>
+                <span class="slider-value" id="confDisplay">0.25</span>
+            </div>
+            <input type="range" name="confidence" id="confidence"
+                   min="0.10" max="0.90" step="0.05" value="0.25">
+
+            <button type="submit" id="submitBtn">
+                <span id="btnText">Detect Objects</span>
+                <div class="spinner" id="spinner"></div>
+            </button>
         </form>
-    </section>
-
-    <footer>
-        <p>&copy; 2025 Prompt Guided Object Recognition. All rights reserved.</p>
-    </footer>
+    </div>
 
     <script>
-        document.getElementById('image').addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('preview').src = e.target.result;
-                    document.getElementById('preview').style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
+        // Update confidence display value as slider moves
+        const slider = document.getElementById('confidence');
+        const display = document.getElementById('confDisplay');
+        slider.addEventListener('input', () => {
+            display.textContent = parseFloat(slider.value).toFixed(2);
         });
 
-        document.getElementById('uploadForm').addEventListener('submit', function(event) {
-            event.preventDefault();
-            document.querySelector('.loading').style.display = 'block';
-            setTimeout(() => {
-                alert("Image submitted!");
-                document.querySelector('.loading').style.display = 'none';
-            }, 2000);
+        // Show spinner on form submit
+        document.getElementById('detectForm').addEventListener('submit', () => {
+            document.getElementById('btnText').textContent = 'Detecting...';
+            document.getElementById('spinner').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
         });
     </script>
-
 </body>
 </html>
