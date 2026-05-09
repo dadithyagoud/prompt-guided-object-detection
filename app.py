@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request
 import os
-from detect import detect_objects
+from detect import detect_objects, detection_history
 
 app = Flask(__name__)
 
@@ -21,15 +21,16 @@ def allowed_file(filename):
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
-        prompt = request.form.get('prompt', '').strip().lower()
+        prompt     = request.form.get('prompt', '').strip().lower()
         confidence = float(request.form.get('confidence', 0.25))
-        image_url = request.form.get('image_url', '').strip()
+        image_url  = request.form.get('image_url', '').strip()
+        model_name = request.form.get('model', 'yolov5s')   # NEW: model selector
 
         # --- URL input path ---
         if image_url:
             try:
-                prompt_img, all_img, labels, label_counts = detect_objects(
-                    image_url, 'url_input.jpg', prompt, confidence
+                prompt_img, all_img, heatmap_img, labels, label_counts, conf_scores = detect_objects(
+                    image_url, 'url_input.jpg', prompt, confidence, model_name
                 )
             except Exception as e:
                 return render_template('index.html', error=f"Detection failed: {str(e)}")
@@ -48,8 +49,8 @@ def index():
             file.save(filepath)
 
             try:
-                prompt_img, all_img, labels, label_counts = detect_objects(
-                    filepath, file.filename, prompt, confidence
+                prompt_img, all_img, heatmap_img, labels, label_counts, conf_scores = detect_objects(
+                    filepath, file.filename, prompt, confidence, model_name
                 )
             except Exception as e:
                 return render_template('index.html', error=f"Detection failed: {str(e)}")
@@ -60,13 +61,21 @@ def index():
                                prompt=prompt,
                                labels=labels,
                                label_counts=label_counts,
+                               conf_scores=conf_scores,
                                prompt_img=prompt_img,
                                all_img=all_img,
+                               heatmap_img=heatmap_img,
                                no_results=no_results,
-                               confidence=confidence)
+                               confidence=confidence,
+                               model_name=model_name)
 
     return render_template('index.html', error=None)
 
 
+@app.route('/history')
+def history():
+    return render_template('history.html', history=detection_history)
+
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=7860)

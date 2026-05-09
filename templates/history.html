@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection History</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        h1 { font-size: 1.6rem; color: #1a1a2e; }
+        .back-btn {
+            padding: 9px 20px;
+            background: #4a90e2;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .back-btn:hover { background: #357abd; }
+
+        .empty {
+            text-align: center;
+            color: #aaa;
+            padding: 60px 0;
+            font-size: 1rem;
+        }
+        .empty span { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+        /* History grid */
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .history-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .history-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+        .history-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-body { padding: 14px; }
+
+        .card-prompt {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-meta {
+            font-size: 0.78rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .card-meta span { margin-right: 10px; }
+
+        .card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+        .tag {
+            background: #e8f4fd;
+            color: #2471a3;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        .tag-count { opacity: 0.7; }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .view-btn {
+            flex: 1;
+            padding: 7px;
+            text-align: center;
+            background: #f0f2f5;
+            color: #333;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid #ddd;
+            transition: background 0.15s;
+        }
+        .view-btn:hover { background: #e2e6ea; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>&#128337; Detection History</h1>
+            <a href="/" class="back-btn">&#43; New Detection</a>
+        </div>
+
+        {% if not history %}
+        <div class="empty">
+            <span>🔍</span>
+            No detections yet. Run your first detection to see results here.
+        </div>
+        {% else %}
+        <div class="history-grid">
+            {% for entry in history %}
+            <div class="history-card">
+                <img src="{{ entry.prompt_img }}" alt="Detection thumbnail">
+                <div class="card-body">
+                    <div class="card-prompt">
+                        {% if entry.prompt == '(all)' %}
+                            All objects
+                        {% else %}
+                            "{{ entry.prompt }}"
+                        {% endif %}
+                    </div>
+                    <div class="card-meta">
+                        <span>⚡ {{ entry.model }}</span>
+                        <span>🎯 conf {{ "%.2f"|format(entry.confidence) }}</span>
+                        <span>📦 {{ entry.total }} found</span>
+                    </div>
+                    <div class="card-tags">
+                        {% for label, count in entry.label_counts.items() %}
+                            <span class="tag">{{ label }} <span class="tag-count">×{{ count }}</span></span>
+                        {% endfor %}
+                        {% if not entry.label_counts %}
+                            <span class="tag" style="background:#fff0f0;color:#c0392b;">No matches</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-actions">
+                        <a class="view-btn" href="{{ entry.prompt_img }}" target="_blank">Prompt image</a>
+                        <a class="view-btn" href="{{ entry.all_img }}"    target="_blank">All detections</a>
+                        <a class="view-btn" href="{{ entry.heatmap_img }}" target="_blank">Heatmap</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

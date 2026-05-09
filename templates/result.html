@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detection Results</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -38,9 +39,7 @@
         }
 
         /* Detection summary counts */
-        .summary {
-            margin-bottom: 24px;
-        }
+        .summary { margin-bottom: 24px; }
         .summary h3 {
             font-size: 0.85rem;
             color: #555;
@@ -72,34 +71,120 @@
             font-size: 0.7rem;
         }
 
-        .images {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-            margin-bottom: 32px;
+        /* ── Image tabs ───────────────────────────────────────────── */
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0;
         }
-
-        @media (max-width: 650px) {
-            .images { grid-template-columns: 1fr; }
-        }
-
-        .image-card h3 {
-            font-size: 0.88rem;
-            color: #555;
-            margin-bottom: 10px;
+        .tab-btn {
+            padding: 8px 18px;
+            font-size: 0.85rem;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            color: #888;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            margin-bottom: -2px;
+            transition: color 0.15s, border-color 0.15s;
         }
+        .tab-btn.active { color: #4a90e2; border-bottom-color: #4a90e2; }
+        .tab-btn:hover { color: #4a90e2; }
 
-        .image-card img {
+        .tab-panel { display: none; margin-bottom: 32px; }
+        .tab-panel.active { display: block; }
+
+        /* ── Side-by-side comparison slider ─────────────────────────── */
+        .compare-wrap {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            cursor: col-resize;
+            user-select: none;
+        }
+        .compare-wrap img {
+            display: block;
+            width: 100%;
+        }
+        .compare-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            overflow: hidden;
+            width: 50%;
+        }
+        .compare-overlay img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; /* will be overridden by JS */
+            max-width: none;
+        }
+        .compare-handle {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 100%;
+            background: white;
+            cursor: col-resize;
+        }
+        .compare-handle::before {
+            content: '◀ ▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            color: #4a90e2;
+            font-size: 0.7rem;
+            padding: 6px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .compare-label {
+            position: absolute;
+            top: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .label-left  { left: 10px;  background: rgba(0,200,100,0.85); color: white; }
+        .label-right { right: 10px; background: rgba(60,130,220,0.85); color: white; }
+
+        /* ── Heatmap image ─────────────────────────────────────────── */
+        .heatmap-img {
             width: 100%;
             border-radius: 8px;
             border: 1px solid #eee;
             display: block;
-            margin-bottom: 10px;
+        }
+        .heatmap-caption {
+            font-size: 0.78rem;
+            color: #888;
+            margin-top: 8px;
         }
 
+        /* ── Confidence histogram ─────────────────────────────────── */
+        .chart-section { margin-bottom: 32px; }
+        .chart-section h3 {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .chart-wrap { max-width: 560px; }
+
+        /* ── Actions ──────────────────────────────────────────────── */
         .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
         .back-btn, .download-btn {
@@ -112,18 +197,9 @@
             text-decoration: none;
             transition: background 0.2s;
         }
-
-        .back-btn {
-            background-color: #4a90e2;
-            color: white;
-        }
+        .back-btn { background-color: #4a90e2; color: white; }
         .back-btn:hover { background-color: #357abd; }
-
-        .download-btn {
-            background-color: #f0f2f5;
-            color: #333;
-            border: 1px solid #ddd;
-        }
+        .download-btn { background-color: #f0f2f5; color: #333; border: 1px solid #ddd; }
         .download-btn:hover { background-color: #e2e6ea; }
     </style>
 </head>
@@ -136,7 +212,9 @@
             {% else %}
                 All objects &nbsp;·&nbsp;
             {% endif %}
-            Confidence threshold: <strong>{{ "%.2f"|format(confidence) }}</strong>
+            Confidence: <strong>{{ "%.2f"|format(confidence) }}</strong>
+            &nbsp;·&nbsp;
+            Model: <strong>{{ model_name }}</strong>
         </p>
 
         {% if no_results %}
@@ -157,22 +235,157 @@
         </div>
         {% endif %}
 
-        <div class="images">
-            <div class="image-card">
-                <h3>Prompt Filter</h3>
-                <img src="{{ prompt_img }}" alt="Prompt filtered detection">
-                <a class="download-btn" href="{{ prompt_img }}" download>&#8595; Download</a>
+        <!-- ── Image tabs ── -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('compare', this)">Compare</button>
+            <button class="tab-btn"        onclick="switchTab('heatmap', this)">Heatmap</button>
+        </div>
+
+        <!-- Compare tab -->
+        <div class="tab-panel active" id="tab-compare">
+            <div class="compare-wrap" id="compareWrap">
+                <!-- base: all detections (right side) -->
+                <img src="{{ all_img }}"    alt="All detections" id="imgRight">
+                <!-- overlay: prompt-filtered (left side) -->
+                <div class="compare-overlay" id="compareOverlay">
+                    <img src="{{ prompt_img }}" alt="Prompt filtered" id="imgLeft"
+                         style="width: auto; height: 100%;">
+                </div>
+                <div class="compare-handle" id="compareHandle"></div>
+                <span class="compare-label label-left">Prompt Filter</span>
+                <span class="compare-label label-right">All Detections</span>
             </div>
-            <div class="image-card">
-                <h3>All Detections</h3>
-                <img src="{{ all_img }}" alt="All detections">
-                <a class="download-btn" href="{{ all_img }}" download>&#8595; Download</a>
+            <div class="actions" style="margin-top:14px;">
+                <a class="download-btn" href="{{ prompt_img }}" download>&#8595; Prompt image</a>
+                <a class="download-btn" href="{{ all_img }}"    download>&#8595; All detections</a>
             </div>
         </div>
 
+        <!-- Heatmap tab -->
+        <div class="tab-panel" id="tab-heatmap">
+            <img class="heatmap-img" src="{{ heatmap_img }}" alt="Detection heatmap">
+            <p class="heatmap-caption">
+                Warmer colours (red/yellow) indicate areas with more overlapping detections.
+                Cooler colours (blue) indicate sparse or no detections.
+            </p>
+            <div class="actions" style="margin-top:14px;">
+                <a class="download-btn" href="{{ heatmap_img }}" download>&#8595; Heatmap image</a>
+            </div>
+        </div>
+
+        <!-- ── Confidence histogram ── -->
+        {% if conf_scores %}
+        <div class="chart-section">
+            <h3>Confidence Score Distribution</h3>
+            <div class="chart-wrap">
+                <canvas id="confChart" height="180"></canvas>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ── Back button ── -->
         <div class="actions">
             <a href="/" class="back-btn">&#8592; Try Another Image</a>
+            <a href="/history" class="back-btn" style="background:#6c757d;">&#128337; History</a>
         </div>
     </div>
+
+    <script>
+    // ── Tab switching ──────────────────────────────────────────────────────
+    function switchTab(name, btn) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // ── Compare slider ────────────────────────────────────────────────────
+    (function() {
+        const wrap    = document.getElementById('compareWrap');
+        const overlay = document.getElementById('compareOverlay');
+        const handle  = document.getElementById('compareHandle');
+        const imgLeft = document.getElementById('imgLeft');
+        let dragging  = false;
+
+        function setPos(clientX) {
+            const rect = wrap.getBoundingClientRect();
+            let pct = (clientX - rect.left) / rect.width;
+            pct = Math.max(0.05, Math.min(0.95, pct));
+            const px = pct * rect.width;
+            overlay.style.width = px + 'px';
+            handle.style.left   = px + 'px';
+            // Make the overlay image fill the full wrap width so it lines up
+            imgLeft.style.width = rect.width + 'px';
+        }
+
+        wrap.addEventListener('mousedown',  e => { dragging = true; setPos(e.clientX); });
+        window.addEventListener('mousemove', e => { if (dragging) setPos(e.clientX); });
+        window.addEventListener('mouseup',   ()  => { dragging = false; });
+
+        wrap.addEventListener('touchstart', e => { dragging = true; setPos(e.touches[0].clientX); }, {passive:true});
+        window.addEventListener('touchmove', e => { if (dragging) setPos(e.touches[0].clientX); }, {passive:true});
+        window.addEventListener('touchend',  ()  => { dragging = false; });
+
+        // Initial sizing after images load
+        document.getElementById('imgRight').addEventListener('load', () => {
+            const rect = wrap.getBoundingClientRect();
+            imgLeft.style.width = rect.width + 'px';
+        });
+    })();
+
+    // ── Confidence histogram (Chart.js) ───────────────────────────────────
+    {% if conf_scores %}
+    (function() {
+        const scores = {{ conf_scores | tojson }};
+
+        // Bucket into 9 bins: 0.10-0.20, 0.20-0.30, …, 0.90-1.00
+        const bins   = Array(9).fill(0);
+        const labels = ['0.10','0.20','0.30','0.40','0.50','0.60','0.70','0.80','0.90'];
+        scores.forEach(s => {
+            const idx = Math.min(Math.floor((s - 0.10) / 0.10), 8);
+            if (idx >= 0) bins[idx]++;
+        });
+
+        const ctx = document.getElementById('confChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Detections',
+                    data: bins,
+                    backgroundColor: 'rgba(74,144,226,0.7)',
+                    borderColor:     'rgba(74,144,226,1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => `Confidence ≥ ${items[0].label}`,
+                            label:  (item) => ` ${item.raw} detection${item.raw !== 1 ? 's' : ''}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Confidence score', font: { size: 11 } },
+                        grid:  { display: false }
+                    },
+                    y: {
+                        title: { display: true, text: 'Count', font: { size: 11 } },
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    })();
+    {% endif %}
+    </script>
 </body>
 </html>

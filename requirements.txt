@@ -1,6 +1,4 @@
 flask
-torch
-opencv-python
-Pillow
-matplotlib
 ultralytics
+opencv-python-headless
+numpy
